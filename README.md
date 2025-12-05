@@ -44,7 +44,7 @@ Sistem aşağıdaki adımları izleyerek çalışır:
 ### 1. Projeyi Klonlayın
 
 ```bash
-git clone [https://github.com/BarisBeytur/SemanticKernel-SignalR-Example.git](https://github.com/BarisBeytur/SemanticKernel-SignalR-Example.git)
+git clone https://github.com/BarisBeytur/SemanticKernel-SignalR-Example.git
 ```
 
 ### 2. Gerekli Paketleri Yükleyin
