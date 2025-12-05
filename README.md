@@ -1,124 +1,89 @@
-🚀 Semantic Kernel & SignalR: Real-Time Gemini AI Assistant
-Bu proje, Microsoft Semantic Kernel ve Google Gemini modellerini kullanarak, SignalR üzerinden gerçek zamanlı (streaming) yanıt verebilen akıllı bir sohbet asistanıdır. Ayrıca "Function Calling" (Native Plugins) yeteneği sayesinde harici API'lerden veri çekip bu veriyi doğal dil ile yorumlayabilir.
+# 🚀 Semantic Kernel & SignalR: Real-Time Gemini AI Assistant
 
-🌟 Özellikler
-⚡ Gerçek Zamanlı Akış (Streaming): Gemini'den gelen yanıtlar, kelime kelime (token-by-token) istemciye iletilir. Bekleme süresi yoktur.
+![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%209.0-purple?style=flat-square&logo=dotnet)
+![Semantic Kernel](https://img.shields.io/badge/Semantic%20Kernel-1.x-blue?style=flat-square)
+![Google Gemini](https://img.shields.io/badge/Model-Gemini%201.5%20Flash-orange?style=flat-square&logo=google)
+![SignalR](https://img.shields.io/badge/SignalR-Streaming-green?style=flat-square)
 
-🧠 Google Gemini Entegrasyonu: Google'ın en yeni modelleri (Gemini 1.5 Flash / Pro veya 2.0) ile entegre çalışır.
+Bu proje, **Microsoft Semantic Kernel** framework'ünü ve Google'ın ücretsiz **Gemini API**'sini kullanarak geliştirdiğimiz, gerçek zamanlı (streaming) yanıt verebilen akıllı bir sohbet asistanıdır.
 
-🔌 Akıllı Eklenti (Plugin) Mimarisi: LLM, gerektiğinde kendi içindeki C# fonksiyonlarını çağırarak (örneğin: ProductsPlugin) dış dünyadan güncel veri alabilir.
+Proje, **Native Function Calling (Plugin)** mimarisi sayesinde, yapay zekanın harici API'lerden (örn: en çok satan ürünler) veri çekmesini ve bu veriyi doğal dil ile yorumlayarak kullanıcıya sunmasını sağlar.
 
-💾 Sohbet Geçmişi Yönetimi: Her kullanıcı (bağlantı ID'si) için ayrı ve Thread-Safe (ConcurrentDictionary) sohbet geçmişi tutulur.
+## 🌟 Temel Özellikler
 
-🛠️ Modern .NET Mimarisi: Dependency Injection, Minimal API ve Semantic Kernel Builder desenlerinin en güncel kullanımı.
+* **⚡ Gerçek Zamanlı Akış (Streaming):** Gemini'den gelen yanıtlar, tamamlanması beklenmeden kelime kelime (token-by-token) SignalR üzerinden istemciye iletilir.
+* **🧠 Google Gemini Entegrasyonu:** `Microsoft.SemanticKernel.Connectors.Google` paketi ile en güncel Gemini modellerini (1.5 Flash/Pro, 2.0) destekler.
+* **🔌 Akıllı Plugin Mimarisi:** LLM, gerektiğinde `ProductsPlugin` gibi C# fonksiyonlarını otomatik olarak çağırarak güncel veriye erişir.
+* **🛡️ Thread-Safe Geçmiş Yönetimi:** Çoklu kullanıcı senaryolarında çakışmayı önlemek için `ConcurrentDictionary` tabanlı bir sohbet geçmişi mimarisi kullanır.
+* **🏗️ Modern .NET Mimarisi:** Minimal API, Dependency Injection (DI) ve Semantic Kernel Builder entegrasyonu en iyi uygulama (best-practice) standartlarına göre yapılmıştır.
 
-🏗️ Mimari Bakış
-Proje, istemciden gelen isteği şu akışla işler:
+---
 
-İstemci (Client): SignalR üzerinden sohbeti başlatır veya HTTP POST ile mesaj gönderir.
+## 🏗️ Mimari Akış
 
-AIService: Mesajı alır, geçmişe ekler ve Semantic Kernel'ı tetikler.
+Sistem aşağıdaki adımları izleyerek çalışır:
 
-Semantic Kernel: İstemi (Prompt) analiz eder. Eğer bir fonksiyon çağrısı gerekiyorsa (örn: "En çok satanlar neler?"), ilgili Plugin'i çalıştırır.
+1.  **İstemci (Client):** `/chat` endpoint'ine POST isteği atar (SignalR Connection ID ve Prompt içerir).
+2.  **AIService:** İsteği karşılar, kullanıcının geçmişini yükler ve Semantic Kernel'i çalıştırır.
+3.  **Semantic Kernel (Planlama):** Kullanıcının sorusunu analiz eder.
+    * *Örnek:* "En çok satan ürünler neler?" sorusu gelirse, Kernel bunun için `ProductsPlugin`'e gitmesi gerektiğini anlar.
+4.  **Plugin Çalıştırma:** `ProductsPlugin`, harici API'ye (Mocked Endpoint) HTTP isteği atar ve ham veriyi (JSON) çeker.
+5.  **Yanıt Üretimi:** Gemini, çekilen veriyi alır ve doğal bir dille yanıt üretir.
+6.  **Streaming:** Üretilen yanıt, anlık olarak SignalR Hub üzerinden istemciye stream edilir.
 
-ProductsPlugin: Harici ürün API'sine HTTP isteği atar ve JSON verisini Kernel'a geri döner.
+---
 
-Gemini AI: Toplanan veriyi ve sohbet geçmişini işleyerek doğal dilde bir yanıt üretir.
+## 🚀 Kurulum ve Başlangıç
 
-SignalR Hub: Yanıt, oluşturulduğu anda parça parça istemciye (Frontend) iletilir.
+### Ön Gereksinimler
 
-🚀 Kurulum ve Çalıştırma
-Ön Gereksinimler
-.NET 8.0 SDK veya üzeri.
+* [.NET 8.0 SDK](https://dotnet.microsoft.com/download) veya üzeri.
+* Visual Studio 2022 veya VS Code.
+* **Google AI Studio API Key:** [aistudio.google.com](https://aistudio.google.com/) adresinden ücretsiz alabilirsiniz.
 
-Bir Google AI Studio API Anahtarı. (Buradan ücretsiz alabilirsiniz)
+### 1. Projeyi Klonlayın
 
-1. Projeyi Klonlayın
-Bash
+```bash
+git clone [https://github.com/kullaniciadi/semantic-kernel-gemini-signalr.git](https://github.com/kullaniciadi/semantic-kernel-gemini-signalr.git)
+cd semantic-kernel-gemini-signalr
+```
 
-git clone https://github.com/kullaniciadi/proje-adi.git
-cd proje-adi
-2. API Anahtarını Ayarlayın
-Güvenlik nedeniyle API anahtarını kod içinde saklamıyoruz. .NET User Secrets kullanmanızı öneririz:
+### 2. Gerekli Paketleri Yükleyin
+Proje dizininde terminali açın ve bağımlılıkları yükleyin. (Google konektörü henüz önizleme aşamasında olduğu için --prerelease bayrağı önemlidir).
 
-Bash
+dotnet restore
+# Eğer manuel eklemeniz gerekirse:
+dotnet add package Microsoft.SemanticKernel.Connectors.Google --prerelease
+
+### 3. API Anahtarını Yapılandırın
+Güvenlik için API anahtarınızı kod içine yazmayın. .NET User Secrets kullanın:
 
 dotnet user-secrets init
-dotnet user-secrets set "ModelSettings:Key" "AIzaSy_BURAYA_SIZIN_ANAHTARINIZ_GELECEK"
-Alternatif olarak appsettings.json dosyasını düzenleyebilirsiniz (Git'e göndermemeye dikkat edin!):
+dotnet user-secrets set "ModelSettings:Key" "BURAYA_GOOGLE_API_KEY_GELECEK"
 
-JSON
-
+Alternatif olarak : appsettings.json dosyasına ekleyebilirsiniz ancak bu dosyanın .gitignore ile gizlendiğinden emin olun.
 {
   "ModelSettings": {
     "Key": "AIzaSy....."
   }
 }
-3. Harici Veri Kaynağını Simüle Edin (Opsiyonel)
-Proje, ürünleri çekmek için ProductsPlugin kullanır. Bu plugin http://localhost:5005/best-selling-products adresine istek atar. Program.cs dosyasındaki mock API bunun için hazırdır.
 
-4. Uygulamayı Başlatın
-Bash
-
+### 4. Uygulamayı Başlatın
 dotnet run
-💻 Kullanım Örnekleri
-Uygulama ayağa kalktıktan sonra Postman veya herhangi bir SignalR istemcisi ile test edebilirsiniz.
 
-Endpoint: /chat (POST)
-SignalR bağlantı ID'si ve mesajı alır, yanıtı Socket üzerinden stream eder.
+### Kullanım ve Test
 
-Request:
+Startup projesi olarak Products.API ve SemanticKernel.SignalR.Streaming.Handler.Example seçin. 
 
-JSON
+3. maddede belirtilen işlemi yapın.
 
-{
-  "connectionId": "kullanici_socket_id",
-  "prompt": "Mağazamızda en çok satan ürünler nelerdir?"
-}
-Akış (Stream) Yanıtı: Gemini, Plugin'i kullanarak veriyi çeker ve şöyle bir yanıt oluşturur:
+Projeyi ayağa kaldırın.
 
-"Şu an en çok satan ürünlerimiz şunlardır:
+UI klasörüne gidin ve index.html'i çalıştırın.
 
-Ürün 6 (60 adet)
+Chat ekranından sohbet etmeye başlayabilirsiniz!
 
-Ürün 5 (50 adet) ..."
 
-📂 Proje Yapısı
-├── Hubs/
-│   └── AIHub.cs              # SignalR bağlantı noktası
-├── Plugins/
-│   └── ProductsPlugin.cs     # Harici API ile konuşan "Native Function"
-├── Services/
-│   ├── AIService.cs          # Semantic Kernel ve Chat mantığının olduğu servis
-│   └── HistoryService.cs     # Thread-safe sohbet geçmişi yönetimi
-├── ViewModels/
-│   └── ChatRequestVM.cs      # İstek modeli
-├── Program.cs                # DI Konfigürasyonu ve Pipeline kurulumu
-└── appsettings.json          # Yapılandırma dosyası
-🔧 Teknik Detaylar
-Semantic Kernel & DI Entegrasyonu
-Projede Kernel manuel olarak build edilmek yerine, .NET'in IServiceCollection yapısına entegre edilmiştir. Bu sayede Plugin'ler HttpClient gibi servisleri constructor üzerinden otomatik alabilir.
 
-C#
 
-// Program.cs
-builder.Services.AddHttpClient<ProductsPlugin>(); 
 
-builder.Services.AddKernel()
-    .AddGoogleAIGeminiChatCompletion(...)
-    .Plugins.AddFromType<ProductsPlugin>();
-Prompt Execution Settings
-Gemini'nin fonksiyonları otomatik çağırabilmesi için AutoInvokeKernelFunctions ayarı aktif edilmiştir.
-
-C#
-
-// AIService.cs
-GeminiPromptExecutionSettings settings = new()
-{
-    ToolCallBehavior = GeminiToolCallBehavior.AutoInvokeKernelFunctions,
-    Temperature = 0.7
-};
-
-Credits: 
-Gençay Yıldız
-https://www.youtube.com/playlist?list=PLQVXoXFVVtp3lR4I0GRJAVOisVN0nO-pa
